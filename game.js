@@ -1,115 +1,6 @@
 // ZNATOKI 3.0
 
-const CATEGORIES = [
-  {
-    id: "music",
-    title: "Музыкальный вопрос",
-    questions: [
-      [
-        "Угадайте песню: улыбка, радость, дружба",
-        ["Антошка", "Улыбка", "Облака", "Чунга-Чанга"],
-        1,
-      ],
-      [
-        "Угадайте песню: небо, облака, лошадки",
-        ["Облака", "Улыбка", "Антошка", "Колыбельная"],
-        0,
-      ],
-      [
-        "Угадайте песню: мальчик, картошка, ложка",
-        ["Голубой вагон", "Облака", "Антошка", "Улыбка"],
-        2,
-      ],
-      [
-        "Угадайте песню: остров, кокосы, бананы",
-        ["Улыбка", "Антошка", "Облака", "Чунга-Чанга"],
-        3,
-      ],
-      [
-        "Угадайте песню: поезд, друзья, путешествие",
-        ["Голубой вагон", "Антошка", "Улыбка", "Облака"],
-        0,
-      ],
-    ],
-  },
-  {
-    id: "cinema",
-    title: "Мультфильмы и фильмы",
-    questions: [
-      [
-        "В каком мультфильме измеряли длину удава?",
-        ["Маугли", "38 попугаев", "Ну, погоди!", "Винни-Пух"],
-        1,
-      ],
-      [
-        "Где жили Матроскин, Шарик и дядя Фёдор?",
-        ["Простоквашино", "Цветочный город", "Изумрудный город", "Лукоморье"],
-        0,
-      ],
-      [
-        "В каком мультфильме герой летал с пропеллером?",
-        ["Чебурашка", "Незнайка", "Малыш и Карлсон", "Маугли"],
-        2,
-      ],
-      [
-        "В каком фильме мальчик встретил своего двойника-робота?",
-        ["Морозко", "Буратино", "Старик Хоттабыч", "Приключения Электроника"],
-        3,
-      ],
-      [
-        "В каком мультфильме маленький герой боялся своего отражения?",
-        ["Крошка Енот", "Леопольд", "Котёнок Гав", "Умка"],
-        0,
-      ],
-    ],
-  },
-  {
-    id: "action",
-    title: "Выполни задание",
-    questions: [
-      ["Покажите, как снеговик тает под весенним солнышком."],
-      ["Изобразите робота, у которого заканчивается заряд батарейки."],
-      ["Станцуйте так, словно пол сделан из горячего песка."],
-      ["Покажите собаку, которая впервые увидела снег."],
-      [
-        "Изобразите оркестр, в котором каждый играет на воображаемом инструменте.",
-      ],
-    ],
-  },
-  {
-    id: "quiz",
-    title: "Знатоки всего на свете",
-    questions: [
-      [
-        "Ты обогнал бегуна на втором месте. Какое место теперь твоё?",
-        ["Первое", "Второе", "Третье", "Четвёртое"],
-        1,
-      ],
-      [
-        "Какая шахматная фигура ходит буквой Г?",
-        ["Ладья", "Слон", "Конь", "Ферзь"],
-        2,
-      ],
-      [
-        "Кто совершил двенадцать подвигов?",
-        ["Геракл", "Одиссей", "Персей", "Тесей"],
-        0,
-      ],
-      [
-        "На берёзе выросло 5 яблок. Два упали. Сколько яблок осталось на берёзе?",
-        ["Три", "Пять", "Два", "Ни одного"],
-        3,
-      ],
-      [
-        "Какой рукой лучше размешивать горячий чай после зимней прогулки?",
-        ["Правой", "Левой", "Лучше ложкой", "Любой"],
-        2,
-      ],
-    ],
-  },
-];
-
-const KEY = "znatoki-v3";
+const KEY = "znatoki-v4";
 const app = document.querySelector("#app");
 const status = document.querySelector("#status");
 const sound = document.querySelector("#sound");
@@ -122,6 +13,7 @@ function newState(mute = false) {
     active: null,
     wrong: [],
     pending: null,
+    revealedWords: 3,
     started: false,
     mute,
   };
@@ -367,6 +259,7 @@ function board(earned = null) {
 
       s.active = i;
       s.wrong = [];
+      s.revealedWords = 3;
 
       save();
       tone("select");
@@ -389,60 +282,169 @@ function question() {
 
   const cat = CATEGORIES[i];
   const q = cat.questions[s.counts[i]];
+
+  const isMusic = cat.id === "music";
   const isAction = cat.id === "action";
 
   screen("question");
 
+  // Количество открытых слов
+
+  const revealed = Math.min(
+    q.words?.length || 6,
+    Math.max(3, s.revealedWords || 3),
+  );
+
+  // Музыкальные слова
+
+  const musicWords = isMusic
+    ? `
+
+        <div class="music-words">
+
+            ${q.words
+              .map(
+                (word, j) => `
+
+                <div class="music-word
+                    ${j < revealed ? "revealed" : "locked"}">
+
+                    ${j < revealed ? word : "?"}
+
+                </div>
+
+            `,
+              )
+              .join("")}
+
+        </div>
+
+        <div class="reveal-controls">
+
+            ${
+              revealed < q.words.length
+                ? `
+
+                <button class="reveal-word" id="reveal-word">
+                    ＋ Открыть ещё слово
+                    (${revealed}/${q.words.length})
+                </button>
+
+            `
+                : ""
+            }
+
+        </div>
+
+    `
+    : "";
+
+  // Варианты ответа
+
+  const answers = !isAction
+    ? `
+
+        <div class="options">
+
+            ${q.answers
+              .map(
+                (answer, j) => `
+
+                <button
+                    class="option
+                    ${s.wrong.includes(j) ? "bad" : ""}"
+
+                    data-answer="${j}"
+
+                    ${s.wrong.includes(j) ? "disabled" : ""}>
+
+                    ${answer}
+
+                </button>
+
+            `,
+              )
+              .join("")}
+
+        </div>
+
+    `
+    : "";
+
+  // Основной экран
+
   app.innerHTML = `
+
         <div class="meta">
-            <span>ЗАДАНИЕ ${starsTotal() + 1} / ${TOTAL}</span>
+
+            <span>
+                ЗАДАНИЕ ${starsTotal() + 1} / ${TOTAL}
+            </span>
+
             <span>⭐ ${starsTotal()}</span>
+
         </div>
 
         <div class="track">
+
             <div class="fill"
                 style="width:${(starsTotal() / TOTAL) * 100}%">
             </div>
+
         </div>
 
         <div class="tag">${cat.title}</div>
 
-        <div class="question-content">
-
-            <h2>${q[0]}</h2>
+        <div class="question-content
+            ${isMusic ? "music-question" : ""}
+            ${isAction ? "action-question" : ""}">
 
             ${
               isAction
                 ? `
-                <div class="action-symbol">🎭</div>
 
-                <button class="primary action-done" id="action-done">
-    Выполнено! ✓
-</button>
+                <div class="action-layout">
+
+                    <img
+                        class="action-image"
+                        src="${q.media}"
+                        alt="Иллюстрация задания">
+
+                    <div class="action-text">
+
+                        <h2>${q.text}</h2>
+
+                        <button
+                            class="primary action-done"
+                            id="action-done">
+
+                            Выполнено! ✓
+
+                        </button>
+
+                    </div>
+
+                </div>
+
             `
                 : `
-                <div class="options">
-                    ${q[1]
-                      .map(
-                        (answer, j) => `
-                        <button class="option
-                            ${s.wrong.includes(j) ? "bad" : ""}"
-                            data-answer="${j}"
-                            ${s.wrong.includes(j) ? "disabled" : ""}>
-                            ${answer}
-                        </button>
-                    `,
-                      )
-                      .join("")}
-                </div>
+
+                <h2>${isMusic ? "Угадайте песню по словам!" : q.text}</h2>
+
+                ${musicWords}
+
+                ${answers}
 
                 ${
                   s.wrong.length
                     ? `
-                    <p class="try-again">Попробуйте ещё раз!</p>
+                    <p class="try-again">
+                        Попробуйте ещё раз!
+                    </p>
                 `
                     : ""
                 }
+
             `
             }
 
@@ -451,27 +453,55 @@ function question() {
         <button class="back-board" id="back-board">
             ← К выбору категорий
         </button>
+
     `;
+
+  // Возвращение к категориям
 
   button("back-board", () => {
     s.active = null;
     s.wrong = [];
+    s.revealedWords = 3;
+
     save();
     board();
   });
 
+  // Открытие дополнительного слова
+
+  button("reveal-word", () => {
+    if (revealed >= q.words.length) return;
+
+    s.revealedWords = revealed + 1;
+
+    save();
+    tone("select");
+    question();
+
+    const opened = app.querySelectorAll(".music-word")[s.revealedWords - 1];
+
+    opened?.classList.add("word-appear");
+  });
+
+  // Выполнение творческого задания
+
   button("action-done", complete);
+
+  // Проверка ответов
 
   app.querySelectorAll("[data-answer]").forEach((el) => {
     el.onclick = () => {
       const answer = Number(el.dataset.answer);
 
-      if (s.pending) return;
+      if (s.pending || s.wrong.includes(answer)) {
+        return;
+      }
 
-      if (answer === q[2]) {
+      if (q.answers[answer] === q.correct) {
         complete();
       } else {
         s.wrong.push(answer);
+
         save();
         tone("bad");
         question();
@@ -486,6 +516,7 @@ function complete() {
   if (s.pending || s.active === null) return;
 
   const i = s.active;
+  const cat = CATEGORIES[i];
 
   s.pending = {
     category: i,
@@ -495,11 +526,149 @@ function complete() {
   s.counts[i]++;
   s.active = null;
   s.wrong = [];
+  s.revealedWords = 3;
 
   save();
-  tone("good");
-  result();
-  confetti();
+
+  if (cat.id === "music" || cat.id === "cinema") {
+    playRewardVideo();
+  } else {
+    tone("good");
+    result();
+    confetti();
+  }
+}
+
+function playRewardVideo() {
+  if (!s.pending) {
+    board();
+    return;
+  }
+
+  const cat = CATEGORIES[s.pending.category];
+  const q = cat.questions[s.pending.question];
+
+  screen("video");
+
+  app.innerHTML = `
+
+        <div class="video-screen">
+
+            <video
+                id="reward-video"
+                class="reward-video"
+                src="${q.media}"
+                playsinline
+                preload="auto"
+                ${s.mute ? "muted" : ""}>
+            </video>
+
+            <div class="video-caption">
+                ✓ ${q.correct}
+            </div>
+
+            <button
+                class="video-play"
+                id="video-play"
+                hidden>
+
+                ▶ Воспроизвести
+
+            </button>
+
+            <button
+                class="video-skip"
+                id="video-skip">
+
+                Пропустить →
+
+            </button>
+
+        </div>
+
+    `;
+
+  const video = document.getElementById("reward-video");
+  const playBtn = document.getElementById("video-play");
+
+  let finished = false;
+
+  function finishVideo() {
+    if (finished) return;
+
+    finished = true;
+
+    video.pause();
+
+    video.removeAttribute("src");
+    video.load();
+
+    finishReward();
+  }
+
+  // Автоматическое возвращение после видео
+
+  video.addEventListener("ended", finishVideo);
+
+  // Если файл отсутствует или повреждён
+
+  video.addEventListener("error", () => {
+    if (finished) return;
+
+    finished = true;
+    result();
+  });
+
+  // Пропуск ролика
+
+  button("video-skip", finishVideo);
+
+  // Ручной запуск, если браузер запретил autoplay
+
+  button("video-play", () => {
+    video
+      .play()
+      .then(() => {
+        playBtn.hidden = true;
+      })
+      .catch(() => {
+        result();
+      });
+  });
+
+  // Автоматический запуск
+
+  video.play().catch(() => {
+    if (!finished) {
+      playBtn.hidden = false;
+    }
+  });
+}
+
+function finishReward() {
+  if (!s.pending) {
+    board();
+    return;
+  }
+
+  const i = s.pending.category;
+  const cat = CATEGORIES[i];
+
+  s.pending = null;
+
+  save();
+
+  if (starsTotal() === TOTAL) {
+    tone("win");
+    finalScreen();
+    confetti();
+  } else {
+    if (s.counts[i] === cat.questions.length) {
+      tone("win");
+    }
+
+    board(i);
+  }
 }
 
 // RESULT
@@ -513,55 +682,79 @@ function result() {
   const i = s.pending.category;
   const cat = CATEGORIES[i];
   const q = cat.questions[s.pending.question];
+
   const isAction = cat.id === "action";
+  const isQuiz = cat.id === "quiz";
 
   screen("result");
 
   app.innerHTML = `
+
         <div class="meta">
+
             <span>${cat.title}</span>
+
             <span>⭐ ${starsTotal()} / ${TOTAL}</span>
+
         </div>
 
-        <div class="result">
+        <div class="result-layout
+            ${isQuiz ? "with-image" : ""}">
 
-            <div class="result-star">★</div>
+            ${
+              isQuiz
+                ? `
 
-            <h1>${isAction ? "Браво, артисты!" : "Правильный ответ!"}</h1>
+                <img
+                    class="result-image"
+                    src="${q.media}"
+                    alt="Иллюстрация правильного ответа">
 
-            <div class="result-answer">
-                ${isAction ? "Задание выполнено!" : q[1][q[2]]}
+            `
+                : ""
+            }
+
+            <div class="result">
+
+                <div class="result-star">★</div>
+
+                <h1>${isAction ? "Браво, артисты!" : "Правильный ответ!"}</h1>
+
+                <div class="result-answer">
+
+                    ${isAction ? "Задание выполнено!" : q.correct}
+
+                </div>
+
+                ${
+                  q.explanation
+                    ? `
+                    <p class="answer-explanation">
+                        ${q.explanation}
+                    </p>
+                `
+                    : ""
+                }
+
+                <p>Вы заработали звезду!</p>
+
             </div>
-
-            <p>Вы заработали звезду!</p>
 
         </div>
 
         <button class="primary" id="next">
+
             ${
               starsTotal() === TOTAL
                 ? "Открыть сокровище"
                 : "Выбрать следующую категорию"
             } →
+
         </button>
+
     `;
 
-  button("next", () => {
-    s.pending = null;
-    save();
-
-    if (starsTotal() === TOTAL) {
-      tone("win");
-      finalScreen();
-      confetti();
-    } else {
-      if (s.counts[i] === cat.questions.length) {
-        tone("win");
-      }
-
-      board(i);
-    }
-  });
+  button("next", finishReward);
 }
 
 // FINAL

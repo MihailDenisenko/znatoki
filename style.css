@@ -692,3 +692,348 @@ body:not([data-screen="home"]) footer {
 .action-done:active {
     transform: scale(.96);
 }
+
+/* =====================================
+   ZNATOKI 4.0 — MULTIMEDIA
+   ===================================== */
+
+
+/* МУЗЫКАЛЬНЫЕ СЛОВА */
+
+.music-question {
+    gap: clamp(6px, 2dvh, 18px);
+}
+
+.music-words {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(6px, 1.5dvh, 16px);
+    width: 100%;
+}
+
+.music-word {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 48px;
+    padding: 8px;
+
+    border: 2px solid #d6ad60;
+    border-radius: 12px;
+
+    font-size: clamp(16px, 5dvh, 38px);
+    font-weight: 800;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.music-word.revealed {
+    background: linear-gradient(
+        135deg,
+        #fff0bf,
+        #dcb35c
+    );
+
+    color: #173b40;
+
+    box-shadow: 0 3px 12px #00000020;
+}
+
+.music-word.locked {
+    background: #204b53;
+    color: #719597;
+    border-color: #bca56b55;
+}
+
+.reveal-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 32px;
+}
+
+.reveal-word {
+    background: #ffffff08;
+    border: 1px solid #f0cd83;
+    color: #f0cd83;
+
+    font-size: clamp(12px, 3.5dvh, 22px);
+    padding: 6px 20px;
+    min-height: 30px;
+}
+
+.reveal-word:active {
+    transform: scale(.96);
+}
+
+.word-appear {
+    animation: word-reveal .4s ease both;
+}
+
+@keyframes word-reveal {
+    0% {
+        opacity: .3;
+        transform: scale(.7);
+    }
+
+    60% {
+        opacity: 1;
+        transform: scale(1.06);
+        filter: brightness(1.3);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+
+/* ТВОРЧЕСКИЕ ЗАДАНИЯ */
+
+.action-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    gap: 16px;
+    min-height: 0;
+    width: 100%;
+}
+
+.action-image {
+    display: block;
+    width: 100%;
+    max-height: 38dvh;
+    object-fit: contain;
+    border-radius: 16px;
+}
+
+.action-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+.action-done {
+    width: 100%;
+}
+
+
+/* ЭКРАН ПРАВИЛЬНОГО ОТВЕТА */
+
+.result-layout {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 0;
+    gap: 12px;
+}
+
+.result-image {
+    display: block;
+    width: 100%;
+    max-height: 35dvh;
+    object-fit: contain;
+    border-radius: 16px;
+}
+
+.answer-explanation {
+    color: #fff4dc;
+    font-size: clamp(16px, 4dvh, 28px);
+    text-align: center;
+}
+
+
+/* ВИДЕОПЛЕЕР */
+
+body[data-screen="video"] {
+    background: #000;
+}
+
+body[data-screen="video"] main {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    gap: 0;
+}
+
+#app[data-screen="video"] {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+}
+
+.video-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    background: #000;
+    overflow: hidden;
+}
+
+.reward-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+}
+
+.video-caption {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+
+    padding: 8px 24px;
+    border-radius: 12px;
+
+    background: #102f38dd;
+    color: #f0cd83;
+
+    font-size: clamp(14px, 4dvh, 28px);
+    font-weight: 800;
+    text-align: center;
+
+    pointer-events: none;
+
+    animation: video-title 3s ease forwards;
+}
+
+@keyframes video-title {
+    0%, 75% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+.video-skip {
+    position: absolute;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+
+    background: #0009;
+    color: #fff;
+    border: 1px solid #ffffff55;
+
+    padding: 8px 16px;
+    font-size: clamp(12px, 3dvh, 18px);
+    min-height: 30px;
+}
+
+.video-play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+
+    background: #f0cd83;
+    color: #102f38;
+
+    padding: 16px 30px;
+    font-size: clamp(18px, 5dvh, 32px);
+}
+
+.video-play[hidden] {
+    display: none;
+}
+
+
+/* ГОРИЗОНТАЛЬНЫЙ ЭКРАН */
+
+@media (orientation: landscape) {
+
+    .music-question {
+        gap: clamp(4px, 1.5dvh, 12px);
+    }
+
+    .music-question h2 {
+        font-size: clamp(16px, 5dvh, 36px);
+    }
+
+    .music-word {
+        min-height: 10dvh;
+        padding: 3px 6px;
+        border-radius: 8px;
+    }
+
+    .music-question .option {
+        min-height: 10dvh;
+        font-size: clamp(14px, 4.5dvh, 30px);
+        padding: 4px 8px;
+    }
+
+    .music-question .options {
+        gap: 6px;
+    }
+
+    .music-question .try-again {
+        font-size: 3dvh;
+    }
+
+    .action-layout {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1fr);
+
+        flex: 1;
+        height: 100%;
+        gap: 24px;
+    }
+
+    .action-image {
+        max-height: 68dvh;
+    }
+
+    .action-text {
+        gap: 4dvh;
+    }
+
+    .result-layout.with-image {
+        display: grid;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1fr);
+
+        gap: 24px;
+    }
+
+    .result-image {
+        max-height: 68dvh;
+    }
+
+    .with-image .result-star {
+        font-size: 10dvh;
+    }
+
+    .with-image .result-answer {
+        font-size: clamp(20px, 6dvh, 46px);
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .word-appear {
+        animation: none;
+    }
+
+    .video-caption {
+        animation: none;
+    }
+
+}
