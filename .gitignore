@@ -1,0 +1,23 @@
+# Node.js
+node_modules/
+
+# Generated web resources for Android
+www/
+
+# Android local and build files
+android/.gradle/
+android/.idea/
+android/local.properties
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+
+# Installation packages and signing keys
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Windows
+Thumbs.db
+Desktop.ini

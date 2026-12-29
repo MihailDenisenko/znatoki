@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Знатоки</string>
+    <string name="title_activity_main">Знатоки</string>
+    <string name="package_name">ru.mihail.znatoki</string>
+    <string name="custom_url_scheme">ru.mihail.znatoki</string>
+</resources>
