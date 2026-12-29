@@ -1095,3 +1095,125 @@ body[data-screen="video"] main {
     border-radius: 10px;
     transition: width .3s ease;
 }
+
+/* RANDOM ANSWER CONFIRMATION — 4.5 */
+
+.answer-confirm {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    box-sizing: border-box;
+
+    width: min(76vw, 760px);
+    max-height: 90dvh;
+
+    padding: clamp(12px, 3dvh, 30px);
+
+    background: linear-gradient(
+        145deg,
+        #124e53,
+        #062b30
+    );
+
+    color: #fff5dc;
+
+    border: 2px solid #d6ad58;
+    border-radius: 24px;
+
+    box-shadow:
+        0 0 35px #d6ad5833,
+        0 20px 70px #0009;
+
+    text-align: center;
+    overflow: auto;
+
+    animation: confirm-appear 0.3s ease-out;
+}
+
+.answer-confirm::backdrop {
+    background: rgba(0, 15, 20, 0.82);
+    backdrop-filter: blur(5px);
+}
+
+.confirm-stars {
+    color: #f5cb70;
+    font-size: clamp(18px, 4dvh, 32px);
+    letter-spacing: 8px;
+    margin-bottom: 8px;
+}
+
+.answer-confirm .confirm-title {
+    color: #f5d58b;
+    font-size: clamp(20px, 5dvh, 38px);
+    line-height: 1.15;
+    margin: 0 0 12px;
+}
+
+.answer-confirm p {
+    color: #c4d9d7;
+    font-size: clamp(13px, 3dvh, 19px);
+    margin: 8px 0;
+}
+
+.confirm-answer {
+    color: #fff5dc;
+    background: #ffffff0d;
+    border: 1px solid #d6ad5866;
+    border-radius: 12px;
+
+    padding: clamp(8px, 2dvh, 18px);
+    margin-bottom: clamp(10px, 3dvh, 24px);
+
+    font-size: clamp(18px, 4dvh, 30px);
+    font-weight: 700;
+}
+
+.confirm-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.confirm-buttons button {
+    min-height: 44px;
+    padding: 10px 12px;
+
+    font-size: clamp(14px, 3dvh, 21px);
+    font-weight: 700;
+
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.confirm-yes {
+    background: linear-gradient(
+        135deg,
+        #f7d98b,
+        #c99a42
+    );
+
+    color: #173c3d;
+    border: 1px solid #f5d58b;
+}
+
+.confirm-no {
+    background: #ffffff0d;
+    color: #f5d58b;
+    border: 1px solid #d6ad58;
+}
+
+.confirm-buttons button:active {
+    transform: scale(0.97);
+}
+
+@keyframes confirm-appear {
+    from {
+        opacity: 0;
+        transform: scale(0.88);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}

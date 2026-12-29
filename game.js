@@ -14,6 +14,7 @@ function newState(mute = false) {
     wrong: [],
     pending: null,
     revealedWords: 3,
+    confirmedQuestions: [],
     started: false,
     mute,
   };
@@ -290,6 +291,94 @@ function board(earned = null) {
   });
 }
 
+// RANDOM ANSWER CONFIRMATION
+
+const CONFIRM_CHANCE = 0.25;
+
+const CONFIRM_PHRASES = [
+  "А вы точно уверены?",
+  "Знатоки, это ваш окончательный ответ?",
+  "Хм... Может быть, стоит ещё подумать?",
+  "Вся команда согласна?",
+  "А вдруг правильный ответ другой?",
+  "Последний шанс изменить решение!",
+  "Совещание окончено?"
+];
+
+function confirmAnswer(q, answer, onConfirm) {
+
+  const key = `${s.active}:${s.counts[s.active]}`;
+
+  s.confirmedQuestions ??= [];
+
+  if (
+    s.confirmedQuestions.includes(key) ||
+    Math.random() >= CONFIRM_CHANCE
+  ) {
+    onConfirm();
+    return;
+  }
+
+  s.confirmedQuestions.push(key);
+  save();
+
+  const phrase = CONFIRM_PHRASES[
+    Math.floor(Math.random() * CONFIRM_PHRASES.length)
+  ];
+
+  const dialog = document.createElement("dialog");
+
+  dialog.className = "answer-confirm";
+
+  dialog.innerHTML = `
+    <div class="confirm-stars">★ ★ ★</div>
+
+    <h2 class="confirm-title"></h2>
+
+    <p>Вы выбрали ответ:</p>
+
+    <div class="confirm-answer"></div>
+
+    <div class="confirm-buttons">
+
+      <button class="confirm-yes">
+        Да, наш ответ!
+      </button>
+
+      <button class="confirm-no">
+        Ещё подумаем
+      </button>
+
+    </div>
+  `;
+
+  dialog.querySelector(".confirm-title")
+    .textContent = phrase;
+
+  dialog.querySelector(".confirm-answer")
+    .textContent = q.answers[answer];
+
+  app.append(dialog);
+
+  dialog.addEventListener("close", () => {
+    dialog.remove();
+  });
+
+  dialog.querySelector(".confirm-yes").onclick = () => {
+    dialog.close();
+    dialog.remove();
+    onConfirm();
+  };
+
+  dialog.querySelector(".confirm-no").onclick = () => {
+    dialog.close();
+  };
+
+  dialog.showModal();
+
+  tone("select");
+}
+
 // QUESTION
 
 function question() {
@@ -516,15 +605,17 @@ function question() {
         return;
       }
 
-      if (q.answers[answer] === q.correct) {
-        complete();
-      } else {
-        s.wrong.push(answer);
+      confirmAnswer(q, answer, () => {
+        if (q.answers[answer] === q.correct) {
+          complete();
+        } else {
+          s.wrong.push(answer);
 
-        save();
-        tone("bad");
-        question();
-      }
+          save();
+          tone("bad");
+          question();
+        }
+      });
     };
   });
 }
