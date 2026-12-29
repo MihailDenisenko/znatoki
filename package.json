@@ -19,11 +19,11 @@
   },
   "homepage": "https://github.com/MihailDenisenko/znatoki#readme",
   "dependencies": {
-    "@capacitor/android": "^9.2.1",
-    "@capacitor/core": "^9.2.1"
+    "@capacitor/android": "8.7.2",
+    "@capacitor/core": "8.7.2"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^9.2.1"
+    "@capacitor/cli": "8.7.2"
   }
 }
