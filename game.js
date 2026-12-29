@@ -122,6 +122,24 @@ function confetti() {
   }
 }
 
+async function enterFullscreen() {
+  try {
+    if (!document.fullscreenElement && document.fullscreenEnabled) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch (error) {
+    console.warn("Fullscreen:", error);
+  }
+
+  try {
+    if (window.screen.orientation?.lock) {
+      await window.screen.orientation.lock("landscape");
+    }
+  } catch (error) {
+    console.warn("Orientation:", error);
+  }
+}
+
 // HOME
 
 function home() {
@@ -152,6 +170,8 @@ function home() {
     `;
 
   button("start", () => {
+    enterFullscreen();
+
     s.started = true;
     save();
     tone("good");
@@ -167,6 +187,8 @@ function home() {
 
   button("reset", () => {
     if (!confirm("Начать игру заново?")) return;
+
+    enterFullscreen();
 
     s = newState(s.mute);
     s.started = true;
@@ -820,26 +842,156 @@ if (fullscreenBtn) {
 
 home();
 
-// PWA
+// PWA — АВТОНОМНАЯ РАБОТА
 
-if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  let refreshing = false;
+if (
+    "serviceWorker" in navigator &&
+    location.protocol !== "file:"
+) {
 
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (refreshing) return;
-    refreshing = true;
-    location.reload();
-  });
+    let refreshing = false;
 
-  navigator.serviceWorker
-    .register("./sw.js")
-    .then(() => navigator.serviceWorker.ready)
-    .then(() => {
-      status.textContent = storageOK
-        ? "✓ Готово к игре без интернета"
-        : "Сохранение недоступно";
-    })
-    .catch(() => {
-      status.textContent = "Автономный режим не готов";
-    });
+    const EXPECTED_CACHE = "znatoki-v4.4";
+
+    status.textContent =
+        "Подготовка автономного режима…";
+
+
+    // ПРОВЕРКА КЕША
+
+    function checkOffline() {
+
+        navigator.serviceWorker.controller?.postMessage({
+            type: "CHECK_CACHE"
+        });
+
+    }
+
+
+    // ИНДИКАТОР ЗАГРУЗКИ
+
+    navigator.serviceWorker.addEventListener(
+        "message",
+        event => {
+
+            const data = event.data;
+
+            if (data.type === "CACHE_PROGRESS") {
+
+                status.innerHTML = `
+
+                    <div class="offline-label">
+                        Загрузка ресурсов:
+                        ${data.percent}%
+                        (${data.loaded}/${data.total})
+                    </div>
+
+                    <div class="offline-track">
+
+                        <div
+                            class="offline-fill"
+                            style="width:${data.percent}%">
+                        </div>
+
+                    </div>
+
+                `;
+
+            }
+
+            if (data.type === "CACHE_READY") {
+
+                checkOffline();
+
+            }
+
+            if (data.type === "CACHE_STATUS") {
+
+                if (
+                    data.ready &&
+                    data.version === EXPECTED_CACHE
+                ) {
+
+                    status.textContent = storageOK
+                        ? "✓ Готово к игре без интернета"
+                        : "✓ Автономный режим готов. Сохранение прогресса недоступно";
+
+                } else {
+
+                    status.textContent =
+                        "⚠ Автономный режим не готов";
+
+                    console.warn(
+                        "Missing resources:",
+                        data.missing
+                    );
+
+                }
+
+            }
+
+            if (data.type === "CACHE_ERROR") {
+
+                status.textContent =
+                    "⚠ Ошибка загрузки. Проверьте интернет и обновите приложение.";
+
+                console.error(data.message);
+
+            }
+
+        }
+    );
+
+
+    // ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ
+
+    navigator.serviceWorker.addEventListener(
+        "controllerchange",
+        () => {
+
+            if (refreshing) return;
+
+            refreshing = true;
+
+            location.reload();
+
+        }
+    );
+
+
+    // РЕГИСТРАЦИЯ
+
+    navigator.serviceWorker
+        .register("./sw.js", {
+            updateViaCache: "none"
+        })
+
+        .then(registration => {
+
+            if (!registration.installing &&
+                !registration.waiting) {
+
+                checkOffline();
+
+            }
+
+            return navigator.serviceWorker.ready;
+
+        })
+
+        .then(() => {
+
+            checkOffline();
+
+        })
+
+        .catch(error => {
+
+            status.textContent =
+                "⚠ Автономный режим не готов";
+
+            console.error(error);
+
+        });
+
 }

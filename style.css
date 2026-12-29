@@ -1063,3 +1063,35 @@ body[data-screen="video"] main {
 .action-done {
     width: min(60%, 500px);
 }
+
+/* ZNATOKI 4.4 — OFFLINE STATUS */
+
+#status {
+    text-align: center;
+    font-size: clamp(12px, 3dvh, 18px);
+    color: #f0cd83;
+}
+
+.offline-label {
+    margin-bottom: 6px;
+}
+
+.offline-track {
+    width: min(80%, 500px);
+    height: 7px;
+    margin: 0 auto;
+    border-radius: 10px;
+    background: #ffffff20;
+    overflow: hidden;
+}
+
+.offline-fill {
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        #c69a42,
+        #ffe5a0
+    );
+    border-radius: 10px;
+    transition: width .3s ease;
+}
