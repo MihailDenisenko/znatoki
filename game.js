@@ -405,10 +405,7 @@ function question() {
 
                 <div class="action-layout">
 
-                    <img
-                        class="action-image"
-                        src="${q.media}"
-                        alt="Иллюстрация задания">
+                    
 
                     <div class="action-text">
 
@@ -699,10 +696,10 @@ function result() {
         </div>
 
         <div class="result-layout
-            ${isQuiz ? "with-image" : ""}">
+          ${isQuiz || isAction ? "with-image" : ""}">
 
             ${
-              isQuiz
+              isQuiz || isAction
                 ? `
 
                 <img

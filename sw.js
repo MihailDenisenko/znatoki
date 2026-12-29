@@ -1,4 +1,4 @@
-const CACHE = "znatoki-v3.2";
+const CACHE = "znatoki-v4.1";
 
 const ASSETS = [
   "./",
