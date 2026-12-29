@@ -1,516 +1,655 @@
-const rounds = [
-  "🎬 Мультяшные тайны",
-  "🎵 Музыкальная шкатулка",
-  "🔎 Бюро детективов",
-  "📚 В гостях у сказки",
-  "⚙️ Лаборатория чудес",
-  "⚽ Финальный переполох",
+// ZNATOKI 3.0
+
+const CATEGORIES = [
+  {
+    id: "music",
+    title: "Музыкальный вопрос",
+    questions: [
+      [
+        "Угадайте песню: улыбка, радость, дружба",
+        ["Антошка", "Улыбка", "Облака", "Чунга-Чанга"],
+        1,
+      ],
+      [
+        "Угадайте песню: небо, облака, лошадки",
+        ["Облака", "Улыбка", "Антошка", "Колыбельная"],
+        0,
+      ],
+      [
+        "Угадайте песню: мальчик, картошка, ложка",
+        ["Голубой вагон", "Облака", "Антошка", "Улыбка"],
+        2,
+      ],
+      [
+        "Угадайте песню: остров, кокосы, бананы",
+        ["Улыбка", "Антошка", "Облака", "Чунга-Чанга"],
+        3,
+      ],
+      [
+        "Угадайте песню: поезд, друзья, путешествие",
+        ["Голубой вагон", "Антошка", "Улыбка", "Облака"],
+        0,
+      ],
+    ],
+  },
+  {
+    id: "cinema",
+    title: "Мультфильмы и фильмы",
+    questions: [
+      [
+        "В каком мультфильме измеряли длину удава?",
+        ["Маугли", "38 попугаев", "Ну, погоди!", "Винни-Пух"],
+        1,
+      ],
+      [
+        "Где жили Матроскин, Шарик и дядя Фёдор?",
+        ["Простоквашино", "Цветочный город", "Изумрудный город", "Лукоморье"],
+        0,
+      ],
+      [
+        "В каком мультфильме герой летал с пропеллером?",
+        ["Чебурашка", "Незнайка", "Малыш и Карлсон", "Маугли"],
+        2,
+      ],
+      [
+        "В каком фильме мальчик встретил своего двойника-робота?",
+        ["Морозко", "Буратино", "Старик Хоттабыч", "Приключения Электроника"],
+        3,
+      ],
+      [
+        "В каком мультфильме маленький герой боялся своего отражения?",
+        ["Крошка Енот", "Леопольд", "Котёнок Гав", "Умка"],
+        0,
+      ],
+    ],
+  },
+  {
+    id: "action",
+    title: "Выполни задание",
+    questions: [
+      ["Покажите, как снеговик тает под весенним солнышком."],
+      ["Изобразите робота, у которого заканчивается заряд батарейки."],
+      ["Станцуйте так, словно пол сделан из горячего песка."],
+      ["Покажите собаку, которая впервые увидела снег."],
+      [
+        "Изобразите оркестр, в котором каждый играет на воображаемом инструменте.",
+      ],
+    ],
+  },
+  {
+    id: "quiz",
+    title: "Знатоки всего на свете",
+    questions: [
+      [
+        "Ты обогнал бегуна на втором месте. Какое место теперь твоё?",
+        ["Первое", "Второе", "Третье", "Четвёртое"],
+        1,
+      ],
+      [
+        "Какая шахматная фигура ходит буквой Г?",
+        ["Ладья", "Слон", "Конь", "Ферзь"],
+        2,
+      ],
+      [
+        "Кто совершил двенадцать подвигов?",
+        ["Геракл", "Одиссей", "Персей", "Тесей"],
+        0,
+      ],
+      [
+        "У трёх роботов по четыре колеса. Сколько колёс всего?",
+        ["8", "10", "16", "12"],
+        3,
+      ],
+      [
+        "Что становится больше, когда из него убирают землю?",
+        ["Гора", "Яма", "Камень", "Ведро"],
+        1,
+      ],
+    ],
+  },
 ];
-// question, options, correct index, explanation, hint
-const Q = [
-  [
-    "Кто предложил измерить удава в попугаях?",
-    ["Мартышка", "Попугай", "Слонёнок", "Удав"],
-    1,
-    "Попугай придумал необычную мерку!",
-    "Вспомните название мультфильма.",
-  ],
-  [
-    "Как звали кота из Простоквашино?",
-    ["Леопольд", "Гав", "Матроскин", "Васька"],
-    2,
-    "Матроскин — хозяйственный полосатый кот.",
-    "Он очень любил молоко.",
-  ],
-  [
-    "Что Карлсон носил на спине?",
-    ["Пропеллер", "Ракету", "Парашют", "Крылья"],
-    0,
-    "Пропеллер помогал ему летать.",
-    "Это устройство вращается.",
-  ],
-  [
-    "Кто помогал крокодилу Гене строить дом друзей?",
-    ["Винни-Пух", "Незнайка", "Карлсон", "Чебурашка"],
-    3,
-    "Чебурашка — верный друг Гены.",
-    "У героя большие уши.",
-  ],
-  [
-    "Угадайте песню по словам: улыбки, станет, светлей.",
-    ["Антошка", "Улыбка", "Голубой вагон", "Облака"],
-    1,
-    "Это песня «Улыбка»! Спойте её вместе, если знаете.",
-    "Песня о хорошем настроении.",
-  ],
-  [
-    "Угадайте песню: белогривые, лошадки, небо.",
-    ["Облака", "Чунга-Чанга", "Улыбка", "Крылатые качели"],
-    0,
-    "Это «Облака». Изобразите руками плывущее облако!",
-    "Посмотрите мысленно вверх.",
-  ],
-  [
-    "Угадайте песню: Антошка, картошка, копать.",
-    ["Два весёлых гуся", "Песенка львёнка", "Антошка", "Голубой вагон"],
-    2,
-    "Это «Антошка»!",
-    "Имя героя есть в названии.",
-  ],
-  [
-    "Какой инструмент имеет чёрные и белые клавиши?",
-    ["Скрипка", "Барабан", "Труба", "Фортепиано"],
-    3,
-    "На фортепиано мелодию играют клавишами.",
-    "На нём можно играть двумя руками.",
-  ],
-  [
-    "На столе три яблока. Ты взял два. Сколько яблок у тебя?",
-    ["Одно", "Два", "Три", "Ноль"],
-    1,
-    "Ты взял два — именно столько у тебя.",
-    "Вопрос не о том, что осталось на столе.",
-  ],
-  [
-    "Что становится больше, когда из него убирают землю?",
-    ["Камень", "Гора", "Яма", "Ведро"],
-    2,
-    "Чем больше земли выкопано, тем больше яма.",
-    "Представьте лопату.",
-  ],
-  [
-    "В забеге ты обогнал бегуна на втором месте. Какое место теперь твоё?",
-    ["Второе", "Первое", "Третье", "Четвёртое"],
-    0,
-    "Ты занял место того, кого обогнал.",
-    "Лидер всё ещё впереди.",
-  ],
-  [
-    "Код замка: 2, 4, 8, 16, … Какое число дальше, если каждое удваивается?",
-    ["18", "24", "30", "32"],
-    3,
-    "16 × 2 = 32. Замок открыт!",
-    "Умножьте последнее число на два.",
-  ],
-  [
-    "За кем побежала Алиса в Страну чудес?",
-    ["За котом", "За белым кроликом", "За лисой", "За совой"],
-    1,
-    "Белый кролик торопился и смотрел на часы.",
-    "У этого героя длинные уши.",
-  ],
-  [
-    "Как зовут хоббита, отправившегося с гномами к Одинокой горе?",
-    ["Фродо", "Сэм", "Бильбо", "Пиппин"],
-    2,
-    "Бильбо Бэггинс — герой книги «Хоббит».",
-    "Это герой более раннего путешествия, чем поход Фродо.",
-  ],
-  [
-    "Кто написал «Сказку о рыбаке и рыбке»?",
-    ["Александр Пушкин", "Корней Чуковский", "Самуил Маршак", "Николай Носов"],
-    0,
-    "Эту сказку написал Александр Сергеевич Пушкин.",
-    "Он также написал «Руслана и Людмилу».",
-  ],
-  [
-    "Какой герой древнегреческих мифов совершил двенадцать подвигов?",
-    ["Одиссей", "Персей", "Тесей", "Геракл"],
-    3,
-    "Геракл прославился двенадцатью подвигами.",
-    "Один из подвигов связан с Немейским львом.",
-  ],
-  [
-    "Как называется устройство, помогающее роботу измерять расстояние?",
-    ["Колесо", "Датчик расстояния", "Корпус", "Аккумулятор"],
-    1,
-    "Датчик передаёт роботу сведения о препятствиях.",
-    "Нужно устройство, которое измеряет.",
-  ],
-  [
-    "Какая шахматная фигура ходит буквой Г?",
-    ["Ладья", "Слон", "Конь", "Ферзь"],
-    2,
-    "Конь может перепрыгивать через другие фигуры.",
-    "У фигуры форма головы животного.",
-  ],
-  [
-    "У робота 4 колеса. Сколько колёс у трёх таких роботов?",
-    ["12", "8", "7", "16"],
-    0,
-    "4 × 3 = 12 колёс.",
-    "Сложите три четвёрки.",
-  ],
-  [
-    "Какая из этих деталей обычно передаёт вращение между валами?",
-    ["Лампочка", "Кнопка", "Пружина", "Шестерня"],
-    3,
-    "Зубья шестерён помогают передавать вращение.",
-    "У детали есть зубья.",
-  ],
-  [
-    "Сколько игроков одной футбольной команды на поле в начале обычного матча?",
-    ["7", "11", "9", "12"],
-    1,
-    "В стандартном футболе — 11, включая вратаря.",
-    "Вратаря тоже нужно посчитать.",
-  ],
-  [
-    "Какая собака появилась от скрещивания мальтийской болонки и пуделя?",
-    ["Корги", "Бигль", "Мальтипу", "Такса"],
-    2,
-    "Мальтипу — помесь мальтийской болонки и пуделя.",
-    "Название объединяет части названий родителей.",
-  ],
-  [
-    "Что помогает тесту для кексов стать пышнее?",
-    ["Разрыхлитель", "Соль", "Вода", "Какао"],
-    0,
-    "Разрыхлитель выделяет газ, образующий пузырьки в тесте.",
-    "Вспомните, что добавляют для подъёма теста.",
-  ],
-  [
-    "Финальный код: у двух собак по 4 лапы, у двух птиц по 2. Сколько лап всего?",
-    ["8", "10", "14", "12"],
-    3,
-    "8 + 4 = 12. Сокровище найдено!",
-    "Сначала посчитайте собачьи, затем птичьи лапы.",
-  ],
-];
+
+const KEY = "znatoki-v3";
 const app = document.querySelector("#app");
-let s = {
-  i: 0,
-  stars: 0,
-  wrong: [],
-  hint: false,
-  done: false,
-  started: false,
-  mute: false,
-};
+const status = document.querySelector("#status");
+const sound = document.querySelector("#sound");
+
+const TOTAL = CATEGORIES.reduce((sum, c) => sum + c.questions.length, 0);
+
+function newState(mute = false) {
+  return {
+    counts: [0, 0, 0, 0],
+    active: null,
+    wrong: [],
+    pending: null,
+    started: false,
+    mute,
+  };
+}
+
+let s = newState();
 let storageOK = true;
+let boardShown = false;
+
 try {
-  const old = JSON.parse(localStorage.getItem("znatoki-v1"));
-  if (old && Number.isInteger(old.i) && old.i >= 0 && old.i <= Q.length)
-    Object.assign(s, old);
+  const old = JSON.parse(localStorage.getItem(KEY));
+
+  if (
+    old &&
+    Array.isArray(old.counts) &&
+    old.counts.length === CATEGORIES.length &&
+    old.counts.every(
+      (n, i) =>
+        Number.isInteger(n) && n >= 0 && n <= CATEGORIES[i].questions.length,
+    )
+  ) {
+    s = { ...s, ...old };
+  }
 } catch (e) {
   storageOK = false;
 }
+
 function save() {
   try {
-    localStorage.setItem("znatoki-v1", JSON.stringify(s));
+    localStorage.setItem(KEY, JSON.stringify(s));
   } catch (e) {
     storageOK = false;
-    document.querySelector("#status").textContent =
-      "Сохранение недоступно в этом браузере.";
+    status.textContent = "Сохранение недоступно";
   }
 }
+
+function starsTotal() {
+  return s.counts.reduce((a, b) => a + b, 0);
+}
+
+function button(id, fn) {
+  document.getElementById(id)?.addEventListener("click", fn);
+}
+
+function screen(name) {
+  app.dataset.screen = name;
+  app.scrollTop = 0;
+  document.body.dataset.screen = name;
+}
+
+// SOUND
+
 let ctx;
-function tone(kind) {
+
+function tone(kind = "good") {
   if (s.mute) return;
+
   try {
     ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+
     ctx.resume();
-    let notes =
+
+    const notes =
       kind === "bad"
         ? [330, 260]
         : kind === "win"
           ? [523, 659, 784, 1047, 784, 1047]
-          : [523, 659, 784, 880];
+          : kind === "select"
+            ? [523, 659]
+            : [523, 659, 784, 880];
+
     notes.forEach((f, i) => {
-      let o = ctx.createOscillator(),
-        g = ctx.createGain(),
-        t = ctx.currentTime + i * 0.14;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      const t = ctx.currentTime + i * 0.13;
+
       o.type = "sine";
       o.frequency.value = f;
+
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.13, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+
       o.connect(g);
       g.connect(ctx.destination);
+
       o.start(t);
       o.stop(t + 0.3);
     });
   } catch (e) {}
 }
+
 function confetti() {
-  for (let i = 0; i < 24; i++) {
-    let el = document.createElement("span");
+  for (let i = 0; i < 30; i++) {
+    const el = document.createElement("span");
+
     el.className = "confetti";
     el.textContent = ["✦", "★", "●"][i % 3];
     el.style.left = Math.random() * 100 + "vw";
     el.style.color = ["#f7bd4c", "#ea7158", "#63c7b1"][i % 3];
     el.style.animationDelay = Math.random() * 0.4 + "s";
+
     document.body.append(el);
-    setTimeout(() => el.remove(), 2100);
+
+    setTimeout(() => el.remove(), 2200);
   }
 }
-function button(id, fn) {
-  document.getElementById(id)?.addEventListener("click", fn);
-}
+
+// HOME
+
 function home() {
-  app.innerHTML = `<img class="cover" src="cover.jpg" alt="Большое приключение маленьких и больших знатоков"><h1>Вперёд, знатоки!</h1><p>Тамара, Милана, Макар и Антон — соберите 24 звезды и откройте сокровище. Обсуждайте ответы вместе!</p><div class="rounds">${rounds.map((r) => `<div class="round">${r}</div>`).join("")}</div><button class="primary" id="start">${s.started ? (s.i === 24 ? "Посмотреть награду" : "Продолжить приключение") : "Начать приключение"}</button>${s.started ? '<button class="secondary" id="reset">Начать заново</button>' : ""}`;
+  screen("home");
+
+  app.innerHTML = `
+        <img class="cover" src="cover.jpg"
+            alt="Большое приключение знатоков">
+
+        <h1>Вперёд, знатоки!</h1>
+
+        <p>Четыре категории. ${TOTAL} заданий.
+           Соберите все звёзды!</p>
+
+        <button class="primary" id="start">
+            ${s.started ? "Продолжить приключение" : "Начать приключение"}
+        </button>
+
+        ${
+          s.started
+            ? `
+            <button class="secondary" id="reset">
+                Начать заново
+            </button>
+        `
+            : ""
+        }
+    `;
+
   button("start", () => {
     s.started = true;
     save();
     tone("good");
-    render();
-  });
-  button("reset", () => {
-    if (confirm("Начать заново? Текущий прогресс будет сброшен.")) {
-      s = {
-        i: 0,
-        stars: 0,
-        wrong: [],
-        hint: false,
-        done: false,
-        started: true,
-        mute: s.mute,
-      };
-      save();
-      render();
+
+    if (s.pending) {
+      result();
+    } else if (s.active !== null) {
+      question();
+    } else {
+      board();
     }
   });
+
+  button("reset", () => {
+    if (!confirm("Начать игру заново?")) return;
+
+    s = newState(s.mute);
+    s.started = true;
+    boardShown = false;
+
+    save();
+    board();
+  });
 }
-function render() {
-  app.scrollTop = 0;
 
-  // Финал игры
-  if (s.i >= Q.length) {
-    app.innerHTML = `
-            <div class="result">
-                <div class="result-star">🏆</div>
-                <h1>Сокровище найдено!</h1>
-                <div class="result-answer">
-                    ⭐ ${s.stars} из ${Q.length}
-                </div>
-                <p>Вы — команда настоящих знатоков!</p>
-                <button class="primary" id="celebrate">
-                    ♫ Победная мелодия
-                </button>
-                <button class="secondary" id="back">
-                    На главный экран
-                </button>
-            </div>
-        `;
+// CATEGORY BOARD
 
-    button("celebrate", () => {
-      tone("win");
-      confetti();
-    });
-
-    button("back", home);
+function board(earned = null) {
+  if (starsTotal() === TOTAL) {
+    finalScreen();
     return;
   }
 
-  const q = Q[s.i];
-  const r = Math.floor(s.i / 4);
+  screen("board");
 
-  const progress = `
+  const intro = !boardShown;
+  boardShown = true;
+
+  app.innerHTML = `
+        <div class="game-board ${intro ? "board-intro" : ""}">
+
+            <img class="board-background"
+                src="images/categories-bg.webp"
+                alt="Выберите категорию следующего задания">
+
+            ${CATEGORIES.map((cat, i) => {
+              const count = s.counts[i];
+              const completed = count === cat.questions.length;
+
+              return `
+                    <button
+                        class="category category-${cat.id}
+                            ${completed ? "completed" : ""}"
+                        data-category="${i}"
+                        style="--delay:${300 + i * 250}ms"
+                        aria-label="${cat.title}: ${count} из ${cat.questions.length}"
+                        ${completed ? "disabled" : ""}>
+
+                        <img class="category-art"
+                            src="images/category-${cat.id}.png"
+                            alt="${cat.title}">
+
+                        <div class="category-stars">
+
+                            ${cat.questions
+                              .map(
+                                (_, j) => `
+                                <img
+                                    class="board-star
+                                        ${
+                                          earned === i && j === count - 1
+                                            ? "new-star"
+                                            : ""
+                                        }"
+                                    src="images/star-${j < count ? "on" : "off"}.png"
+                                    alt="">
+                            `,
+                              )
+                              .join("")}
+
+                        </div>
+
+                        ${
+                          completed
+                            ? `
+                            <img class="category-check"
+                                src="images/check.png"
+                                alt="Выполнено">
+                        `
+                            : ""
+                        }
+
+                    </button>
+                `;
+            }).join("")}
+
+        </div>
+    `;
+
+  app.querySelectorAll("[data-category]").forEach((el) => {
+    el.onclick = () => {
+      const i = Number(el.dataset.category);
+
+      if (s.counts[i] >= CATEGORIES[i].questions.length) return;
+
+      s.active = i;
+      s.wrong = [];
+
+      save();
+      tone("select");
+      question();
+    };
+  });
+}
+
+// QUESTION
+
+function question() {
+  const i = s.active;
+
+  if (!CATEGORIES[i] || s.counts[i] >= CATEGORIES[i].questions.length) {
+    s.active = null;
+    save();
+    board();
+    return;
+  }
+
+  const cat = CATEGORIES[i];
+  const q = cat.questions[s.counts[i]];
+  const isAction = cat.id === "action";
+
+  screen("question");
+
+  app.innerHTML = `
         <div class="meta">
-            <span>ЗАДАНИЕ ${s.i + 1} / ${Q.length}</span>
-            <span>⭐ ${s.stars}</span>
+            <span>ЗАДАНИЕ ${starsTotal() + 1} / ${TOTAL}</span>
+            <span>⭐ ${starsTotal()}</span>
         </div>
 
         <div class="track">
             <div class="fill"
-                style="width:${(s.i / Q.length) * 100}%">
+                style="width:${(starsTotal() / TOTAL) * 100}%">
             </div>
         </div>
 
-        <div class="tag">${rounds[r]}</div>
-    `;
+        <div class="tag">${cat.title}</div>
 
-  // Отдельный экран правильного ответа
-  if (s.done) {
-    app.innerHTML = `
-            ${progress}
+        <div class="question-content">
 
-            <div class="result">
+            <h2>${q[0]}</h2>
 
-                <div class="result-star">★</div>
+            ${
+              isAction
+                ? `
+                <div class="action-symbol">🎭</div>
 
-                <h1>Правильный ответ!</h1>
-
-                <div class="result-answer">
-                    ${q[1][q[2]]}
+                <button class="primary action-done" id="action-done">
+    Выполнено! ✓
+</button>
+            `
+                : `
+                <div class="options">
+                    ${q[1]
+                      .map(
+                        (answer, j) => `
+                        <button class="option
+                            ${s.wrong.includes(j) ? "bad" : ""}"
+                            data-answer="${j}"
+                            ${s.wrong.includes(j) ? "disabled" : ""}>
+                            ${answer}
+                        </button>
+                    `,
+                      )
+                      .join("")}
                 </div>
 
-                <p>${q[3]}</p>
-
-            </div>
-
-            <div class="result-actions">
-
-                <button class="primary" id="next">
-                    ${
-                      s.i === Q.length - 1
-                        ? "Открыть сокровище"
-                        : "Следующее задание"
-                    } →
-                </button>
-
-            </div>
-        `;
-
-
-    button("next", () => {
-      s.i++;
-      s.done = false;
-      s.wrong = [];
-      s.hint = false;
-
-      save();
-      render();
-
-      if (s.i === Q.length) {
-        tone("win");
-        confetti();
-      }
-    });
-
-    return;
-  }
-
-  // Экран вопроса
-  app.innerHTML = `
-        ${progress}
-
-        <div class="symbol">
-            ${["🎬", "🎵", "🔎", "📚", "⚙️", "🏆"][r]}
-        </div>
-
-        <h2>${q[0]}</h2>
-
-        <div class="options">
-
-            ${q[1]
-              .map(
-                (answer, i) => `
-                <button
-                    class="option
-                    ${s.wrong.includes(i) ? "bad" : ""}"
-                    data-i="${i}"
-                    ${s.wrong.includes(i) ? "disabled" : ""}>
-                    ${answer}
-                </button>
-            `,
-              )
-              .join("")}
+                ${
+                  s.wrong.length
+                    ? `
+                    <p class="try-again">Попробуйте ещё раз!</p>
+                `
+                    : ""
+                }
+            `
+            }
 
         </div>
 
-        ${
-          s.wrong.length
-            ? '<p style="text-align:center">Попробуйте ещё раз!</p>'
-            : ""
-        }
-
+        <button class="back-board" id="back-board">
+            ← К выбору категорий
+        </button>
     `;
 
-  app.querySelectorAll("[data-i]").forEach((b) => {
-    b.onclick = () => {
-      const i = Number(b.dataset.i);
+  button("back-board", () => {
+    s.active = null;
+    s.wrong = [];
+    save();
+    board();
+  });
 
-      if (s.done || s.wrong.includes(i)) return;
+  button("action-done", complete);
 
-      if (i === q[2]) {
-        s.done = true;
-        s.stars++;
+  app.querySelectorAll("[data-answer]").forEach((el) => {
+    el.onclick = () => {
+      const answer = Number(el.dataset.answer);
 
-        tone("good");
-        confetti();
+      if (s.pending) return;
+
+      if (answer === q[2]) {
+        complete();
       } else {
-        s.wrong.push(i);
+        s.wrong.push(answer);
+        save();
         tone("bad");
+        question();
       }
-
-      save();
-      render();
     };
   });
 }
 
+// COMPLETE TASK
+
+function complete() {
+  if (s.pending || s.active === null) return;
+
+  const i = s.active;
+
+  s.pending = {
+    category: i,
+    question: s.counts[i],
+  };
+
+  s.counts[i]++;
+  s.active = null;
+  s.wrong = [];
+
+  save();
+  tone("good");
+  result();
+  confetti();
+}
+
+// RESULT
+
+function result() {
+  if (!s.pending) {
+    board();
+    return;
+  }
+
+  const i = s.pending.category;
+  const cat = CATEGORIES[i];
+  const q = cat.questions[s.pending.question];
+  const isAction = cat.id === "action";
+
+  screen("result");
+
+  app.innerHTML = `
+        <div class="meta">
+            <span>${cat.title}</span>
+            <span>⭐ ${starsTotal()} / ${TOTAL}</span>
+        </div>
+
+        <div class="result">
+
+            <div class="result-star">★</div>
+
+            <h1>${isAction ? "Браво, артисты!" : "Правильный ответ!"}</h1>
+
+            <div class="result-answer">
+                ${isAction ? "Задание выполнено!" : q[1][q[2]]}
+            </div>
+
+            <p>Вы заработали звезду!</p>
+
+        </div>
+
+        <button class="primary" id="next">
+            ${
+              starsTotal() === TOTAL
+                ? "Открыть сокровище"
+                : "Выбрать следующую категорию"
+            } →
+        </button>
+    `;
+
+  button("next", () => {
+    s.pending = null;
+    save();
+
+    if (starsTotal() === TOTAL) {
+      tone("win");
+      finalScreen();
+      confetti();
+    } else {
+      if (s.counts[i] === cat.questions.length) {
+        tone("win");
+      }
+
+      board(i);
+    }
+  });
+}
+
+// FINAL
+
+function finalScreen() {
+  screen("final");
+
+  app.innerHTML = `
+        <div class="result">
+
+            <div class="result-star">🏆</div>
+
+            <h1>Сокровище найдено!</h1>
+
+            <div class="result-answer">
+                ⭐ ${starsTotal()} из ${TOTAL}
+            </div>
+
+            <p>Вы — команда настоящих знатоков!</p>
+
+            <button class="primary" id="finish">
+                На главный экран
+            </button>
+
+        </div>
+    `;
+
+  button("finish", home);
+}
+
+// CONTROLS
+
 button("home", home);
-const sound = document.querySelector("#sound");
+
 function soundLabel() {
   sound.textContent = s.mute ? "🔇" : "🔊";
-  sound.setAttribute("aria-label", s.mute ? "Включить звук" : "Выключить звук");
 }
+
 sound.onclick = () => {
   s.mute = !s.mute;
   save();
   soundLabel();
+
   if (!s.mute) tone("good");
 };
+
 soundLabel();
+
+const fullscreenBtn = document.getElementById("fullscreen");
+
+if (fullscreenBtn) {
+  fullscreenBtn.hidden = !document.fullscreenEnabled;
+
+  fullscreenBtn.onclick = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (e) {
+      console.warn("Fullscreen unavailable", e);
+    }
+  };
+}
+
 home();
+
+// PWA
+
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  let refreshing = false;
+
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshing) return;
+    refreshing = true;
+    location.reload();
+  });
+
   navigator.serviceWorker
     .register("./sw.js")
     .then(() => navigator.serviceWorker.ready)
     .then(() => {
-      document.querySelector("#status").textContent = storageOK
+      status.textContent = storageOK
         ? "✓ Готово к игре без интернета"
-        : "Автономный режим готов, сохранение недоступно";
+        : "Сохранение недоступно";
     })
-    .catch(
-      () =>
-        (document.querySelector("#status").textContent =
-          "Автономный режим не настроен. Проверьте HTTPS."),
-    );
-} else
-  document.querySelector("#status").textContent =
-    "Локальный запуск. Для установки PWA откройте через HTTPS.";
-// Reload when a new Service Worker takes control.
-if ("serviceWorker" in navigator) {
-  let refreshing = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (refreshing) return;
-    refreshing = true;
-    window.location.reload();
-  });
-}
-
-// Fullscreen / TV mode
-
-const fullscreenBtn = document.getElementById('fullscreen');
-
-if (fullscreenBtn) {
-
-    if (!document.fullscreenEnabled) {
-        fullscreenBtn.hidden = true;
-    }
-
-    fullscreenBtn.onclick = async () => {
-
-        try {
-
-            if (!document.fullscreenElement) {
-                await document.documentElement.requestFullscreen();
-            } else {
-                await document.exitFullscreen();
-            }
-
-        } catch (error) {
-            console.warn('Fullscreen unavailable', error);
-        }
-
-    };
-}
-
-// Automatic PWA refresh
-
-if ('serviceWorker' in navigator) {
-
-    let updating = false;
-
-    navigator.serviceWorker.addEventListener(
-        'controllerchange',
-        () => {
-            if (updating) return;
-            updating = true;
-            location.reload();
-        }
-    );
-
+    .catch(() => {
+      status.textContent = "Автономный режим не готов";
+    });
 }
