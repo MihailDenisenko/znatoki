@@ -385,3 +385,25 @@ footer {
         display: none;
     }
 }
+
+/* ZNATOKI 2.1 — чистый игровой экран */
+
+/* Шапка только на стартовом экране */
+main:not(:has(#app > .cover)) > header {
+    display: none;
+}
+
+/* Кнопка следующего задания на всю ширину */
+.result-actions {
+    display: block;
+    width: 100%;
+}
+
+.result-actions .primary {
+    width: 100%;
+}
+
+/* Скрываем технический статус во время игры */
+main:not(:has(#app > .cover)) > footer {
+    display: none;
+}

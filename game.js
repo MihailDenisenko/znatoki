@@ -341,10 +341,6 @@ function render() {
 
             <div class="result-actions">
 
-                <button id="replay">
-                    ♫ Повторить
-                </button>
-
                 <button class="primary" id="next">
                     ${
                       s.i === Q.length - 1
@@ -356,7 +352,6 @@ function render() {
             </div>
         `;
 
-    button("replay", () => tone("good"));
 
     button("next", () => {
       s.i++;
